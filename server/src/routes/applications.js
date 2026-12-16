@@ -14,3 +14,4 @@ router.patch('/:id', updateApplication);
 router.delete('/:id', deleteApplication);
 
 module.exports = router;
+

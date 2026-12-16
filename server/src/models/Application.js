@@ -54,3 +54,4 @@ applicationSchema.index({ status: 1, createdAt: -1 });
 const Application = mongoose.model('Application', applicationSchema);
 
 module.exports = { Application, APPLICATION_STATUSES };
+

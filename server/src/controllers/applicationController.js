@@ -93,3 +93,4 @@ module.exports = {
   updateApplication,
   deleteApplication,
 };
+

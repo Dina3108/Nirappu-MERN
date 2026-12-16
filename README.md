@@ -119,7 +119,7 @@ npm test
 
 | Profiles & Mail Routing (Dark Mode) | Custom Fields & Profile Editor |
 | :---: | :---: |
-| ![Nirappu Profiles Top](screenshots/profiles-top.jpg) | ![Nirappu Custom Fields](screenshots/profiles-custom.jpg) |
+| ![Nirappu Profiles Top](screenshots/profiles-top.png) | ![Nirappu Custom Fields](screenshots/profiles-custom.png) |
 
 ## Known Limitations
 

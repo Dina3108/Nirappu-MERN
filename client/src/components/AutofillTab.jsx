@@ -238,3 +238,4 @@ export default function AutofillTab({ profiles, activeId, onProfileUpdated }) {
     </div>
   );
 }
+

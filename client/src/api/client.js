@@ -47,3 +47,4 @@ export const api = {
     request(`/api/applications/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   deleteApplication: (id) => request(`/api/applications/${id}`, { method: 'DELETE' }),
 };
+
