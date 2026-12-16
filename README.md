@@ -117,7 +117,9 @@ npm test
 
 ## Screenshots / Demonstration
 
-*(Add screenshots of the Profiles, Autofill Lab, and Applications tabs here before final submission.)*
+| Profiles & Mail Routing (Dark Mode) | Custom Fields & Profile Editor |
+| :---: | :---: |
+| ![Nirappu Profiles Top](screenshots/profiles-top.jpg) | ![Nirappu Custom Fields](screenshots/profiles-custom.jpg) |
 
 ## Known Limitations
 
