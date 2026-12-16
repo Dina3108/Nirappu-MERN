@@ -6,7 +6,7 @@ import TrackerTab from './components/TrackerTab.jsx';
 
 export default function App() {
   const [tab, setTab] = useState('profiles');
-  const [theme, setTheme] = useState(() => localStorage.getItem('nirappu-theme') || 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('nirappu-theme') || 'dark');
   const [profiles, setProfiles] = useState([]);
   const [activeProfileId, setActiveProfileId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -133,3 +133,4 @@ export default function App() {
     </div>
   );
 }
+
