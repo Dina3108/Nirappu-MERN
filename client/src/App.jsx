@@ -1,197 +1,135 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  addTimelineNote,
-  createIncident,
-  deleteIncident,
-  fetchIncidents,
-  updateIncident,
-} from './api/incidents.js';
-import IncidentDetail from './components/IncidentDetail.jsx';
-import NewIncidentForm from './components/NewIncidentForm.jsx';
-import { SeverityBadge, StatusBadge } from './components/StatusBadge.jsx';
+import { api } from './api/client.js';
+import AutofillTab from './components/AutofillTab.jsx';
+import ProfilesTab from './components/ProfilesTab.jsx';
+import TrackerTab from './components/TrackerTab.jsx';
 
 export default function App() {
-  const [incidents, setIncidents] = useState([]);
-  const [summary, setSummary] = useState({ open: 0, investigating: 0, mitigated: 0, resolved: 0, total: 0 });
-  const [selectedId, setSelectedId] = useState(null);
-  const [showCreate, setShowCreate] = useState(false);
-
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [severityFilter, setSeverityFilter] = useState('all');
-  const [search, setSearch] = useState('');
-
+  const [tab, setTab] = useState('profiles');
+  const [theme, setTheme] = useState(() => localStorage.getItem('nirappu-theme') || 'light');
+  const [profiles, setProfiles] = useState([]);
+  const [activeProfileId, setActiveProfileId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadIncidents = useCallback(async () => {
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('nirappu-theme', theme);
+  }, [theme]);
+
+  const loadProfiles = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await fetchIncidents({
-        status: statusFilter,
-        severity: severityFilter,
-        search,
-      });
-      setIncidents(data.incidents);
-      setSummary(data.summary);
-
-      if (data.incidents.length > 0) {
-        setSelectedId((prev) =>
-          prev && data.incidents.some((item) => item._id === prev) ? prev : data.incidents[0]._id
+      const data = await api.listProfiles();
+      setProfiles(data.profiles);
+      if (data.profiles.length > 0) {
+        setActiveProfileId((prev) =>
+          prev && data.profiles.some((p) => p._id === prev) ? prev : data.profiles[0]._id
         );
       } else {
-        setSelectedId(null);
+        setActiveProfileId(null);
       }
     } catch (err) {
-      setError(err.message || 'Could not load incidents');
+      setError(err.message || 'Failed to load profiles');
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, severityFilter, search]);
+  }, []);
 
   useEffect(() => {
-    loadIncidents();
-  }, [loadIncidents]);
+    loadProfiles();
+  }, [loadProfiles]);
 
-  async function handleCreate(payload) {
-    const { incident } = await createIncident(payload);
-    setShowCreate(false);
-    await loadIncidents();
-    setSelectedId(incident._id);
+  async function handleCreateProfile(payload) {
+    const { profile } = await api.createProfile(payload);
+    setProfiles((prev) => [...prev, profile]);
+    setActiveProfileId(profile._id);
   }
 
-  async function handleUpdate(id, payload) {
-    const { incident } = await updateIncident(id, payload);
-    setIncidents((prev) => prev.map((item) => (item._id === id ? incident : item)));
-    await loadIncidents();
+  async function handleSaveProfile(id, payload) {
+    const { profile } = await api.updateProfile(id, payload);
+    setProfiles((prev) => prev.map((p) => (p._id === id ? profile : p)));
   }
 
-  async function handleAddNote(id, payload) {
-    const { incident } = await addTimelineNote(id, payload);
-    setIncidents((prev) => prev.map((item) => (item._id === id ? incident : item)));
-    await loadIncidents();
+  async function handleDeleteProfile(id) {
+    if (!window.confirm('Delete this profile?')) return;
+    await api.deleteProfile(id);
+    await loadProfiles();
   }
 
-  async function handleDelete(id) {
-    if (!window.confirm('Delete this incident permanently?')) return;
-    await deleteIncident(id);
-    await loadIncidents();
+  function handleProfileUpdated(updated) {
+    setProfiles((prev) => prev.map((p) => (p._id === updated._id ? updated : p)));
   }
-
-  const selectedIncident = incidents.find((item) => item._id === selectedId) || null;
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <div>
-          <h1>OpsLog</h1>
-          <p className="subtitle">Service incident &amp; postmortem tracker</p>
+          <h1>Nirappu</h1>
+          <p className="subtitle">Smart form autofill profiles, field matcher &amp; application tracker</p>
         </div>
         <button
           type="button"
-          className="btn btn-primary"
-          onClick={() => setShowCreate((prev) => !prev)}
+          className="btn btn-secondary"
+          onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         >
-          {showCreate ? 'Close form' : '+ Log incident'}
+          {theme === 'light' ? 'Nightlight mode' : 'Mint light mode'}
         </button>
       </header>
 
-      <section className="stats-bar">
-        <div className="stat-card">
-          <span className="stat-label">Open</span>
-          <strong className="stat-value">{summary.open}</strong>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Investigating</span>
-          <strong className="stat-value">{summary.investigating}</strong>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Mitigated</span>
-          <strong className="stat-value">{summary.mitigated}</strong>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Resolved</span>
-          <strong className="stat-value">{summary.resolved}</strong>
-        </div>
-      </section>
-
-      {showCreate && (
-        <NewIncidentForm onCreate={handleCreate} onCancel={() => setShowCreate(false)} />
-      )}
-
-      <section className="filters-bar">
-        <input
-          type="search"
-          className="search-input"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by title, service, or owner..."
-        />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">All statuses</option>
-          <option value="open">Open</option>
-          <option value="investigating">Investigating</option>
-          <option value="mitigated">Mitigated</option>
-          <option value="resolved">Resolved</option>
-        </select>
-        <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)}>
-          <option value="all">All severities</option>
-          <option value="sev1">SEV-1</option>
-          <option value="sev2">SEV-2</option>
-          <option value="sev3">SEV-3</option>
-          <option value="sev4">SEV-4</option>
-        </select>
-      </section>
+      <nav className="tabs">
+        <button
+          type="button"
+          className={`tab-btn ${tab === 'profiles' ? 'is-active' : ''}`}
+          onClick={() => setTab('profiles')}
+        >
+          Profiles ({profiles.length})
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${tab === 'autofill' ? 'is-active' : ''}`}
+          onClick={() => setTab('autofill')}
+        >
+          Autofill Lab
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${tab === 'tracker' ? 'is-active' : ''}`}
+          onClick={() => setTab('tracker')}
+        >
+          Applications
+        </button>
+      </nav>
 
       {error && <div className="alert-error">{error}</div>}
 
-      <main className="workspace">
-        <div className="panel list-panel">
-          {loading ? (
-            <p className="empty-state">Loading incidents...</p>
-          ) : incidents.length === 0 ? (
-            <p className="empty-state">No incidents match the current filters.</p>
-          ) : (
-            <ul className="incident-list">
-              {incidents.map((item) => (
-                <li key={item._id}>
-                  <button
-                    type="button"
-                    className={`incident-row ${item._id === selectedId ? 'is-active' : ''}`}
-                    onClick={() => setSelectedId(item._id)}
-                  >
-                    <div className="row-top">
-                      <SeverityBadge severity={item.severity} />
-                      <StatusBadge status={item.status} />
-                    </div>
-                    <div className="row-title">{item.title}</div>
-                    <div className="row-meta">
-                      <span className="mono-tag">{item.service}</span>
-                      <span>Owner: {item.owner || 'Unassigned'}</span>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+      {loading ? (
+        <div className="panel">
+          <p className="empty-state">Loading Nirappu...</p>
         </div>
-
-        <div className="detail-column">
-          {selectedIncident ? (
-            <IncidentDetail
-              incident={selectedIncident}
-              onUpdate={handleUpdate}
-              onAddNote={handleAddNote}
-              onDelete={handleDelete}
+      ) : (
+        <>
+          {tab === 'profiles' && (
+            <ProfilesTab
+              profiles={profiles}
+              activeId={activeProfileId}
+              onSelect={setActiveProfileId}
+              onCreate={handleCreateProfile}
+              onSave={handleSaveProfile}
+              onDelete={handleDeleteProfile}
             />
-          ) : (
-            <div className="panel empty-detail">
-              <p className="empty-state">Select an incident to view details and timeline.</p>
-            </div>
           )}
-        </div>
-      </main>
+          {tab === 'autofill' && (
+            <AutofillTab
+              profiles={profiles}
+              activeId={activeProfileId}
+              onProfileUpdated={handleProfileUpdated}
+            />
+          )}
+          {tab === 'tracker' && <TrackerTab profiles={profiles} />}
+        </>
+      )}
     </div>
   );
 }
-

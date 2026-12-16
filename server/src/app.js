@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const incidentRoutes = require('./routes/incidents');
+const profileRoutes = require('./routes/profiles');
+const applicationRoutes = require('./routes/applications');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 function createApp() {
@@ -14,10 +15,11 @@ function createApp() {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (req, res) => {
-    res.json({ ok: true, service: 'opslog-api' });
+    res.json({ ok: true, service: 'nirappu-api' });
   });
 
-  app.use('/api/incidents', incidentRoutes);
+  app.use('/api/profiles', profileRoutes);
+  app.use('/api/applications', applicationRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
@@ -26,4 +28,3 @@ function createApp() {
 }
 
 module.exports = { createApp };
-

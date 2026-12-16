@@ -1,7 +1,7 @@
 services:
   mongo:
     image: mongo:7
-    container_name: opslog-mongo
+    container_name: nirappu-mongo
     ports:
       - "27017:27017"
     volumes:
@@ -9,4 +9,3 @@ services:
 
 volumes:
   mongo_data:
-

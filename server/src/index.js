@@ -9,7 +9,7 @@ async function start() {
     await connectDB();
     const app = createApp();
     app.listen(port, () => {
-      console.log(`API listening on http://localhost:${port}`);
+      console.log(`Nirappu API listening on http://localhost:${port}`);
     });
   } catch (err) {
     console.error('Failed to start server:', err.message);
@@ -18,4 +18,3 @@ async function start() {
 }
 
 start();
-

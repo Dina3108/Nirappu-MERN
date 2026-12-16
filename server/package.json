@@ -1,7 +1,7 @@
 {
-  "name": "opslog-server",
+  "name": "nirappu-server",
   "version": "1.0.0",
-  "description": "Backend API for OpsLog incident tracker",
+  "description": "Backend API for Nirappu Smart Form Autofill",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
@@ -20,4 +20,3 @@
     "supertest": "^7.0.0"
   }
 }
-
